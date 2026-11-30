@@ -41,6 +41,7 @@
     "C-<wheel-up>"    #'ignore
     "<pinch>"         #'ignore
     "C-,"             #'duplicate-line
+    "C-."             #'my-shell-pop-up
     "C-M--"           #'shrink-window-horizontally
     "C-M-0"           #'shrink-window
     "C-M-8"           #'enlarge-window-horizontally
@@ -115,6 +116,14 @@
   (defun my-insert-hash ()
     (interactive)
     (insert "#"))
+  (defun my-shell-pop-up (&optional arg)
+    (interactive "P")
+    (if (derived-mode-p '(shell-mode ghostel-mode))
+        (quit-window)
+      (let ((display-buffer-alist
+             '((".*" (display-buffer-pop-up-window)
+                (window-width . 0.45)))))
+        (if arg (ghostel) (shell)))))
   (blink-cursor-mode 0)
   (delete-selection-mode 1)
   (electric-pair-mode 1)
@@ -343,20 +352,11 @@
 (use-package shell
   :ensure nil
   :bind
-  (("C-." . my-shell-pop-up)
-   :map shell-mode-map
+  (:map shell-mode-map
    ("M-r" . my-shell-history))
   :custom
   (shell-fontify-input-enable nil)
   :config
-  (defun my-shell-pop-up ()
-    (interactive)
-    (if (derived-mode-p 'shell-mode)
-        (quit-window)
-      (let ((display-buffer-alist
-             '((".*" (display-buffer-pop-up-window)
-                (window-width . 0.45)))))
-        (shell))))
   (defun my-shell-history ()
     (interactive)
     (let* ((candidates (delete-dups (ring-elements comint-input-ring)))
