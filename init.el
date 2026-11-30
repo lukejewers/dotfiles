@@ -269,13 +269,6 @@
                                 (cons command (- (length command) 2))
                                 'grep-history)))))
 
-(use-package quick-sdcv
-  :bind (("M-s d" . quick-sdcv-search-input)
-         ("M-s D" . quick-sdcv-search-at-point)
-         :map quick-sdcv-mode-map
-         ("TAB" . outline-cycle)
-         ("<backtab>" . outline-cycle-buffer)))
-
 (use-package org
   :ensure nil
   :custom
