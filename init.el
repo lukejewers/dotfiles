@@ -125,14 +125,15 @@
   ((after-init . (lambda () (load (expand-file-name "local.el" user-emacs-directory) t t)))
    (after-save . executable-make-buffer-file-executable-if-script-p)
    (before-save . delete-trailing-whitespace)
-   (emacs-startup . (lambda ()
-                      (setq gc-cons-threshold (* 1024 1024 16) gc-cons-percentage 0.1)
-                      (message "Emacs loaded in %.2f seconds with %d garbage collections"
-                                        (float-time (time-subtract after-init-time before-init-time)) gcs-done)))
+   (emacs-startup . (lambda () (setq gc-cons-threshold (* 1024 1024 16) gc-cons-percentage 0.1)))
    (emacs-startup . editorconfig-mode)
    (emacs-startup . global-auto-revert-mode)
    (emacs-startup . pixel-scroll-precision-mode)
-   (emacs-startup . savehist-mode)))
+   (emacs-startup . savehist-mode)
+   (window-setup . (lambda ()
+                     (message "Emacs ready in %.2fs (init %s), %d GCs"
+                              (float-time (time-since before-init-time))
+                              (emacs-init-time "%.2fs") gcs-done)))))
 
 (use-package my-gruber-darker-theme
   :vc (:url "https://github.com/lukejewers/my-gruber-darker")
