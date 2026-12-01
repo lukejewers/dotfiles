@@ -363,6 +363,7 @@
 
 (use-package seance
   :vc (:url "https://github.com/lukejewers/seance")
+  :after ghostel
   :demand t
   :bind-keymap ("C-c a" . seance-command-map)
   :custom
