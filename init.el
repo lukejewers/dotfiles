@@ -41,7 +41,6 @@
     "C-<wheel-up>"    #'ignore
     "<pinch>"         #'ignore
     "C-,"             #'duplicate-line
-    "C-."             #'my-shell-pop-up
     "C-M--"           #'shrink-window-horizontally
     "C-M-0"           #'shrink-window
     "C-M-8"           #'enlarge-window-horizontally
@@ -116,14 +115,6 @@
   (defun my-insert-hash ()
     (interactive)
     (insert "#"))
-  (defun my-shell-pop-up (&optional arg)
-    (interactive "P")
-    (if (derived-mode-p '(shell-mode ghostel-mode))
-        (quit-window)
-      (let ((display-buffer-alist
-             '((".*" (display-buffer-pop-up-window)
-                (window-width . 0.45)))))
-        (if arg (ghostel) (shell)))))
   (blink-cursor-mode 0)
   (delete-selection-mode 1)
   (electric-pair-mode 1)
@@ -342,27 +333,25 @@
   :hook
   (comint-mode . (lambda () (setq-local scroll-margin 1))))
 
-(use-package shell
-  :ensure nil
-  :bind
-  (:map shell-mode-map
-   ("M-r" . my-shell-history))
-  :custom
-  (shell-fontify-input-enable nil)
-  :config
-  (defun my-shell-history ()
-    (interactive)
-    (let* ((candidates (delete-dups (ring-elements comint-input-ring)))
-           (choice     (completing-read "Shell history: " candidates nil nil)))
-      (goto-char (point-max))
-      (insert choice))))
-
 (use-package ghostel
   :hook (comint-mode . ghostel-comint-mode)
-  :bind (:map ghostel-semi-char-mode-map
-              ("C-<backspace>" . my-ghostel-backward-kill-word)
-              ("C-k"  . my-ghostel-send-C-k-and-kill))
+  :bind (("C-." . my-ghostel-popup)
+         (:map ghostel-semi-char-mode-map
+               ("C-<backspace>" . my-ghostel-backward-kill-word)
+               ("C-k"  . my-ghostel-send-C-k-and-kill)))
+  :custom
+  (ghostel-initial-input-mode 'line)
   :config
+  (when (eq system-type 'darwin)
+    (setq ghostel--pixel-anchor-supported-p nil))
+  (defun my-ghostel-popup ()
+    (interactive)
+    (if (derived-mode-p 'ghostel-mode)
+        (quit-window)
+      (let ((display-buffer-alist
+             '((".*" (display-buffer-pop-up-window)
+                (window-width . 0.45)))))
+        (ghostel))))
   (defun my-ghostel-backward-kill-word ()
     (interactive)
     (kill-ring-save (save-excursion (backward-word) (point)) (point))
