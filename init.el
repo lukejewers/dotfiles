@@ -226,11 +226,14 @@
 
 (use-package project
   :ensure nil
-  :bind (("C-x p F" . my-project-fd-files)
-         ("C-x p g" . my-project-grep)
-         ("C-x p ." . my-project-grep-dwim))
+  :bind (:map project-prefix-map
+              ("F" . my-project-fd-files)
+              ("g" . my-project-grep)
+              ("." . my-project-grep-dwim)
+              ("s" . ghostel-project))
   :config
   (require 'grep)
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
   (defun my-project-fd-files (cmd)
     (interactive
      (let ((default-directory (project-root (project-current t)))
