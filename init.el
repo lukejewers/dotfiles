@@ -364,13 +364,11 @@
 
 (use-package seance
   :vc (:url "https://github.com/lukejewers/seance")
-  :after ghostel
-  :demand t
   :bind-keymap ("C-c a" . seance-command-map)
   :custom
   (seance-launch-ask-name t)
-  :config
-  (seance-mode 1))
+  :init
+  (with-eval-after-load 'ghostel (seance-mode 1)))
 
 (use-package magit
   :bind
