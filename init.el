@@ -153,6 +153,11 @@
   :custom
   (isearch-lazy-count t)
   (isearch-allow-motion t)
+  (isearch-wrap-pause 'no)
+  (isearch-repeat-on-direction-change t)
+  (isearch-yank-on-move 'shift)
+  (isearch-allow-scroll t)
+  (search-whitespace-regexp ".*?")
   (lazy-highlight-initial-delay 0)
   :bind (:map isearch-mode-map ("C-q" . isearch-query-replace-regexp)))
 
