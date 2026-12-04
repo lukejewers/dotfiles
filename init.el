@@ -371,7 +371,7 @@
     (ghostel-send-key "k" "ctrl")))
 
 (use-package seance
-  :vc (:url "https://github.com/lukejewers/seance")
+  :vc (:url "https://github.com/lukejewers/seance" :rev :newest)
   :bind-keymap ("C-c a" . seance-command-map)
   :custom
   (seance-launch-ask-name t)
