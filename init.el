@@ -348,8 +348,6 @@
          (:map ghostel-semi-char-mode-map
                ("C-<backspace>" . my-ghostel-backward-kill-word)
                ("C-k"  . my-ghostel-send-C-k-and-kill)))
-  :custom
-  (ghostel-initial-input-mode 'line)
   :config
   (when (eq system-type 'darwin)
     (setq ghostel--pixel-anchor-supported-p nil))
