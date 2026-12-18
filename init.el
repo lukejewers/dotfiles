@@ -2,39 +2,12 @@
 
 (use-package emacs
   :ensure nil
-  :init
-  (setq gc-cons-threshold (* 1024 1024 100)
-        gc-cons-percentage 0.6)
-  (add-to-list 'initial-frame-alist '(fullscreen . maximized))
-  (set-language-environment "UTF-8")
-  (dolist (dir (list "/opt/homebrew/bin" (expand-file-name "~/.local/bin")))
-    (when (and (file-directory-p dir) (not (member dir exec-path)))
-      (push dir exec-path)
-      (setenv "PATH" (concat dir path-separator (getenv "PATH")))))
-  (setenv "EDITOR" "emacsclient")
-  (setq default-frame-alist
-        `((ns-transparent-titlebar . t)
-          (background-color . "#181818")
-          (font .,(if (eq system-type 'darwin) "Iosevka 20" "Iosevka 18"))
-          (menu-bar-lines . 0)
-          (tool-bar-lines . 0)
-          (vertical-scroll-bars . nil)))
-  (add-to-list 'display-buffer-alist
-               '((or . ((derived-mode . occur-mode)
-                        (derived-mode . grep-mode)
-                        (derived-mode . compilation-mode)
-                        (derived-mode . log-view-mode)
-                        (derived-mode . help-mode)))
-                 (display-buffer-reuse-mode-window display-buffer-below-selected)
-                 (body-function . select-window)))
-  (setq custom-file (locate-user-emacs-file "custom-vars.el"))
-  (load custom-file t t)
-  (when (eq system-type 'darwin)
-    (setq ns-pop-up-frames nil
-          ns-use-proxy-icon nil
-          mac-left-control-modifier 'control
-          mac-option-modifier 'meta
-          mac-command-modifier 'super))
+  :preface
+  (defun my-replace-regexp-in-place ()
+    (interactive)
+    (save-excursion (call-interactively #'replace-regexp)))
+  (defun my-enable-delete-trailing-whitespace ()
+    (add-hook 'before-save-hook #'delete-trailing-whitespace nil t))
   (defvar-keymap my-overrides-map
     :doc "Keymap for `my-overrides-mode'."
     "C-<wheel-down>"  #'ignore
@@ -53,16 +26,47 @@
     "C-x f"           #'find-file-at-point
     "C-x m"           #'ignore
     "C-z"             #'ignore
-    "M-3"             #'my-insert-hash
+    "M-3"             "#"
     "M-o"             #'other-window)
+  (defvar my-overrides-map-alist `((my-overrides-mode . ,my-overrides-map)))
   (define-minor-mode my-overrides-mode
     "Global minor mode overriding default Emacs keybindings."
     :global t
     :init-value t
-    :keymap my-overrides-map)
+    :group 'convenience)
+  :init
+  (setq gc-cons-threshold (* 1024 1024 16))
+  (add-to-list 'initial-frame-alist '(fullscreen . maximized))
+  (set-language-environment "UTF-8")
+  (dolist (dir (list "/opt/homebrew/bin" (expand-file-name "~/.local/bin")))
+    (when (and (file-directory-p dir) (not (member dir exec-path)))
+      (push dir exec-path)
+      (setenv "PATH" (concat dir path-separator (getenv "PATH")))))
+  (setenv "EDITOR" "emacsclient")
+  (setq default-frame-alist
+        `((ns-transparent-titlebar . t)
+          (ns-appearance . dark)
+          (background-color . "#181818")
+          (font . ,(if (eq system-type 'darwin) "Iosevka 20" "Iosevka 18"))
+          (menu-bar-lines . 0)
+          (tool-bar-lines . 0)
+          (vertical-scroll-bars . nil)))
+  (add-to-list 'emulation-mode-map-alists 'my-overrides-map-alist)
+  (add-to-list 'display-buffer-alist
+               '((or (derived-mode . occur-mode)
+                     (derived-mode . compilation-mode)
+                     (derived-mode . log-view-mode)
+                     (derived-mode . help-mode))
+                 (display-buffer-reuse-mode-window display-buffer-below-selected)
+                 (body-function . select-window)))
+  (setq custom-file (locate-user-emacs-file "custom-vars.el"))
+  (load custom-file t t)
+  (when (eq system-type 'darwin)
+    (setq ns-pop-up-frames nil
+          ns-use-proxy-icon nil))
   :custom
   (auto-save-default nil)
-  (c-ts-mode-indent-offset 4)
+  (c-ts-indent-offset 4)
   (create-lockfiles nil)
   (cursor-in-non-selected-windows nil)
   (delete-by-moving-to-trash t)
@@ -71,13 +75,10 @@
   (duplicate-line-final-position 1)
   (ediff-split-window-function 'split-window-horizontally)
   (ediff-window-setup-function 'ediff-setup-windows-plain)
-  (electric-pair-delete-adjacent-pairs t)
   (electric-pair-preserve-balance nil)
   (frame-inhibit-implied-resize t)
   (frame-resize-pixelwise t)
   (frame-title-format '("%f — Emacs"))
-  (help-window-select t)
-  (highlight-nonselected-windows nil)
   (indent-tabs-mode nil)
   (inhibit-compacting-font-caches t)
   (inhibit-startup-screen t)
@@ -105,16 +106,9 @@
   (use-package-always-ensure t)
   (use-short-answers t)
   (warning-suppress-types '((lexical-binding)))
-  (whitespace-line-column 80)
   (window-resize-pixelwise t)
   (xref-search-program 'ripgrep)
   :config
-  (defun my-replace-regexp-in-place ()
-    (interactive)
-    (save-excursion (call-interactively 'replace-regexp)))
-  (defun my-insert-hash ()
-    (interactive)
-    (insert "#"))
   (blink-cursor-mode 0)
   (delete-selection-mode 1)
   (electric-pair-mode 1)
@@ -122,10 +116,9 @@
   (tooltip-mode 0)
   (with-eval-after-load 'c-ts-mode (keymap-unset c-ts-base-mode-map "C-c ." t))
   :hook
-  ((after-init . (lambda () (load (expand-file-name "local.el" user-emacs-directory) t t)))
+  ((after-init . (lambda () (load (locate-user-emacs-file "local.el") t t)))
    (after-save . executable-make-buffer-file-executable-if-script-p)
-   (before-save . delete-trailing-whitespace)
-   (emacs-startup . (lambda () (setq gc-cons-threshold (* 1024 1024 16) gc-cons-percentage 0.1)))
+   ((prog-mode conf-mode) . my-enable-delete-trailing-whitespace)
    (emacs-startup . editorconfig-mode)
    (emacs-startup . global-auto-revert-mode)
    (emacs-startup . pixel-scroll-precision-mode)
@@ -161,18 +154,12 @@
   (lazy-highlight-initial-delay 0)
   :bind (:map isearch-mode-map ("C-q" . isearch-query-replace-regexp)))
 
-(use-package prescient
-  :config
-  (prescient-persist-mode 1)
-  (setopt completion-preview-sort-function
-          #'prescient-completion-sort))
-
 (use-package cape
   :preface
   (defun my-cape-setup-capf ()
-    (add-hook 'completion-at-point-functions #'cape-file    nil t)
-    (add-hook 'completion-at-point-functions #'cape-keyword nil t)
-    (add-hook 'completion-at-point-functions #'cape-dabbrev nil t))
+    (add-hook 'completion-at-point-functions #'cape-file    -20 t)
+    (add-hook 'completion-at-point-functions #'cape-dabbrev -10 t)
+    (add-hook 'completion-at-point-functions #'cape-keyword  80 t))
   :hook
   ((prog-mode text-mode conf-mode) . my-cape-setup-capf))
 
@@ -191,29 +178,25 @@
 
 (use-package minibuffer
   :ensure nil
-  :demand t
   :bind
-  ( :map completion-in-region-mode-map
-    ("M-i" . minibuffer-choose-completion)
-    ("M-n" . minibuffer-next-completion)
-    ("M-p" . minibuffer-previous-completion))
+  (:map completion-in-region-mode-map
+        ("M-i" . minibuffer-choose-completion)
+        ("M-n" . minibuffer-next-completion)
+        ("M-p" . minibuffer-previous-completion))
   :custom
-  (completion-auto-help t)
-  (completion-auto-select nil)
   (completion-eager-update t)
   (completions-format 'one-column)
   (completions-max-height 12)
   (history-delete-duplicates t)
   (minibuffer-default-prompt-format "")
   (minibuffer-visible-completions t)
-  (read-extended-command-predicate #'command-completion-default-include-p)
-  (resize-mini-windows nil))
+  (read-extended-command-predicate #'command-completion-default-include-p))
 
 (use-package grep
   :ensure nil
   :defer t
   :custom
-  (grep-command "rg -S --no-heading --color=never ")
+  (grep-command "rg -S -nH --no-heading --color=never ")
   (grep-save-buffers t)
   (grep-use-headings t)
   (grep-use-null-device nil))
@@ -223,7 +206,6 @@
   :custom
   (compilation-always-kill t)
   (compilation-ask-about-save nil)
-  (compilation-scroll-output nil)
   :bind
   ("C-c c" . compile)
   :hook
@@ -238,7 +220,6 @@
               ("s" . ghostel-project))
   :config
   (require 'grep)
-  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
   (defun my-project-fd-files (cmd)
     (interactive
      (let ((default-directory (project-root (project-current t)))
@@ -279,6 +260,10 @@
 
 (use-package dired
   :ensure nil
+  :preface
+  (defun my-dired-copy-directory ()
+    (interactive)
+    (kill-new (abbreviate-file-name default-directory)))
   :custom
   (dired-auto-revert-buffer #'dired-directory-changed-p)
   (dired-create-destination-dirs 'ask)
@@ -287,10 +272,7 @@
   (dired-kill-when-opening-new-dired-buffer t)
   :bind (:map dired-mode-map ("." . my-dired-copy-directory))
   :config
-  (put 'dired-find-alternate-file 'disabled nil)
-  (defun my-dired-copy-directory ()
-    (interactive)
-    (kill-new (abbreviate-file-name default-directory))))
+  (put 'dired-find-alternate-file 'disabled nil))
 
 (use-package bs
   :ensure nil
@@ -320,19 +302,24 @@
 (use-package server
   :ensure nil
   :demand t
-  :functions server-running-p
-  :config
+  :preface
   (defun my-server-save-and-edit ()
     "Save the buffer, then finish with it as `server-edit' does, without asking."
     (interactive)
-    (save-buffer)
+    (when (buffer-modified-p)
+      (save-buffer))
     (server-edit))
   (define-minor-mode my-server-edit-mode
     "Finish editing an emacsclient buffer with \\[my-server-save-and-edit]."
+    :group 'server
     :keymap (define-keymap "C-c C-c" #'my-server-save-and-edit))
+  :config
   (unless (server-running-p) (server-start))
   :hook
-  (server-visit . my-server-edit-mode))
+  ((server-visit . (lambda ()
+                     (unless (bound-and-true-p with-editor-mode)
+                       (my-server-edit-mode 1))))
+   (server-done . (lambda () (my-server-edit-mode -1)))))
 
 (use-package comint
   :ensure nil
@@ -343,20 +330,14 @@
   (comint-mode . (lambda () (setq-local scroll-margin 1))))
 
 (use-package ghostel
-  :hook (comint-mode . ghostel-comint-mode)
-  :bind (("C-." . my-ghostel-popup)
-         (:map ghostel-semi-char-mode-map
-               ("C-<backspace>" . my-ghostel-backward-kill-word)
-               ("C-k"  . my-ghostel-send-C-k-and-kill)))
-  :config
-  (when (eq system-type 'darwin)
-    (setq ghostel--pixel-anchor-supported-p nil))
+  :preface
   (defun my-ghostel-popup ()
     (interactive)
     (if (derived-mode-p 'ghostel-mode)
         (quit-window)
       (let ((display-buffer-alist
-             '((".*" (display-buffer-pop-up-window)
+             '((".*" (display-buffer-reuse-window display-buffer-in-direction)
+                (direction . right)
                 (window-width . 0.45)))))
         (ghostel))))
   (defun my-ghostel-backward-kill-word ()
@@ -366,7 +347,17 @@
   (defun my-ghostel-send-C-k-and-kill ()
     (interactive)
     (kill-ring-save (point) (line-end-position))
-    (ghostel-send-key "k" "ctrl")))
+    (ghostel-send-key "k" "ctrl"))
+  :custom
+  (ghostel-module-auto-install 'download)
+  :hook (comint-mode . ghostel-comint-mode)
+  :bind (("C-." . my-ghostel-popup)
+         (:map ghostel-semi-char-mode-map
+               ("C-<backspace>" . my-ghostel-backward-kill-word)
+               ("C-k"  . my-ghostel-send-C-k-and-kill)))
+  :config
+  (when (eq system-type 'darwin)
+    (setq ghostel--pixel-anchor-supported-p nil)))
 
 (use-package seance
   :vc (:url "https://github.com/lukejewers/seance" :rev :newest)
