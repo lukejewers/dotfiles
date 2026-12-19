@@ -38,15 +38,16 @@ bindsym $hyper+f fullscreen
 bindsym $hyper+w kill
 bindsym $hyper+c reload
 bindsym $hyper+d floating toggle
-bindsym $hyper+b splith
+bindsym $hyper+h splith
 bindsym $hyper+v splitv
 bindsym $hyper+a focus parent
+bindsym $hyper+o focus next
 
 # Apps
-bindsym $hyper+j      exec swaymsg '[app_id="emacs" workspace="__focused__"] focus' || exec $emacs
-bindsym $hyper+k      exec swaymsg '[app_id="firefox" workspace="__focused__"] focus' || exec $browser
-bindsym $hyper+l      exec swaymsg '[app_id="ghostty" workspace="__focused__"] focus' || exec $term
-bindsym $hyper+Space  exec $menu
+bindsym $hyper+j exec swaymsg '[app_id="emacs" workspace="__focused__"] focus' || exec $emacs
+bindsym $hyper+k exec swaymsg '[app_id="firefox" workspace="__focused__"] focus' || exec $browser
+bindsym $hyper+l exec swaymsg '[app_id="ghostty" workspace="__focused__"] focus' || exec $term
+bindsym $hyper+b exec $menu
 
 # Workspaces
 bindsym $hyper+1 workspace number 1
