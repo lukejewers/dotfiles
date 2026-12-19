@@ -16,6 +16,7 @@ mkdir -p "$HOME/.emacs.d"
 mkdir -p "$HOME/Library/KeyBindings"
 mkdir -p "$HOME/Library/LaunchAgents"
 mkdir -p "$HOME/.config/ghostty"
+mkdir -p "$HOME/.config/glide"
 mkdir -p "$HOME/Screenshots"
 
 echo "Installing system deps..."
@@ -48,6 +49,7 @@ ln -sf "$DOTFILES/init.el" "$HOME/.emacs.d/init.el"
 ln -sf "$DOTFILES/keyremapping" "$HOME/Library/LaunchAgents/com.local.KeyRemapping.plist"
 ln -sf "$DOTFILES/vimrc" "$HOME/.vimrc"
 ln -sf "$DOTFILES/config.ghostty" "$HOME/.config/ghostty/config"
+ln -sf "$DOTFILES/config.glide.ts" "$HOME/.config/glide/glide.ts"
 
 [ -e /opt/homebrew/opt/emacs-plus@31/Emacs.app ] && ln -sf /opt/homebrew/opt/emacs-plus@31/Emacs.app /Applications
 
