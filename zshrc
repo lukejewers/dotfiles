@@ -56,5 +56,9 @@ elif [[ "$(uname)" == "Linux" ]]; then
     alias noiseoff="pkill -f 'pw-play.*brown-noise' 2>/dev/null && echo 'Brown noise stopped'"
 fi
 
+if [[ "$XDG_CURRENT_DESKTOP" == "ewm" && -f "$HOME/opt/ewm/etc/emacs-ewm.zsh" ]]; then
+    source "$HOME/opt/ewm/etc/emacs-ewm.zsh"
+fi
+
 # path
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
