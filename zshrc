@@ -47,14 +47,16 @@ if [[ "${INSIDE_EMACS%%,*}" = 'ghostel' ]]; then
     sedit() { ghostel_cmd find-file-other-window "/sudo::$@"; }
 fi
 
-# aliases
-if [[ "$(uname)" == "Darwin" ]]; then
-    alias noiseon="(afplay \"$HOME/Sounds/brown-noise.mp3\" > /dev/null 2>&1 &) && echo 'Brown noise started'"
-    alias noiseoff="pkill -f 'afplay.*brown-noise' 2>/dev/null && echo 'Brown noise stopped' || echo 'No brown noise playing'"
-elif [[ "$(uname)" == "Linux" ]]; then
-    alias noiseon="(pw-play \"$HOME/Sounds/brown-noise.mp3\" > /dev/null 2>&1 &) && echo 'Brown noise started'"
-    alias noiseoff="pkill -f 'pw-play.*brown-noise' 2>/dev/null && echo 'Brown noise stopped'"
-fi
+# brown noise
+noise() {
+    if (( $# == 0 )) && pkill -TERM -x brown-noise 2>/dev/null; then
+        echo 'Brown noise stopped'
+    else
+        pkill -TERM -x brown-noise 2>/dev/null
+        (brown-noise "$@" >/dev/null 2>&1 &)
+        echo 'Brown noise started'
+    fi
+}
 
 if [[ "$XDG_CURRENT_DESKTOP" == "ewm" && -f "$HOME/opt/ewm/etc/emacs-ewm.zsh" ]]; then
     source "$HOME/opt/ewm/etc/emacs-ewm.zsh"
