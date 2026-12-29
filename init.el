@@ -359,13 +359,15 @@
   (when (eq system-type 'darwin)
     (setq ghostel--pixel-anchor-supported-p nil)))
 
-(use-package seance
-  :vc (:url "https://github.com/lukejewers/seance" :rev :newest)
-  :bind-keymap ("C-c a" . seance-command-map)
-  :custom
-  (seance-launch-ask-name t)
+(use-package rexel
+  :vc (:url "https://github.com/dakra/rexel" :lisp-dir "lisp" :rev :newest)
+  :bind-keymap ("C-c C-r" . rexel-prefix-map))
+
+(use-package herald
+  :vc (:url "https://github.com/lukejewers/herald" :rev :newest)
+  :bind-keymap ("C-c a" . herald-command-map)
   :init
-  (with-eval-after-load 'ghostel (seance-mode 1)))
+  (with-eval-after-load 'rexel (herald-mode 1)))
 
 (use-package magit
   :bind
